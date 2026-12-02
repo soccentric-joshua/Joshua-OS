@@ -3,7 +3,7 @@
 # =============================================================================
 
 # --- Image names -------------------------------------------------------------
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := all
 
 KAS_IMAGE        ?= joshua-kas:latest
 SDK_IMAGE        ?= joshua-sdk:latest
