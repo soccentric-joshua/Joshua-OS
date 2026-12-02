@@ -1,0 +1,15 @@
+header:
+  version: 14
+
+repos:
+  poky:
+    url: https://git.yoctoproject.org/poky
+    # Pinned to a reviewed immutable commit on scarthgap for reproducible builds.
+    # Update workflow: bump `commit:` after a reviewed bump, then run the
+    # pin-check gate. See scripts/pin-layers.sh.
+    commit: 64e69ed23703f6358ec431d3f5f1f8483f974cae
+    path: layers/poky
+    layers:
+      meta:
+      meta-poky:
+      meta-yocto-bsp:
