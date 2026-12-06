@@ -13,7 +13,9 @@ ESDK_IMAGE       ?= joshua-esdk:latest
 KAS_VERSION      ?= 4.5
 
 # Yocto image recipe built by build / sdk / esdk / rebuild-image targets
-IMAGE_TARGET     ?= joshua-image
+IMAGE_TARGET     ?= joshua-image-production joshua-image-ivv
+# Image that `make swu` packages (joshua-image-ivv for an IV&V update).
+SWU_IMAGE        ?= joshua-image-production
 
 # OTA package version (overridable: make swu SWU_VERSION=1.2.3)
 SWU_VERSION      ?= $(shell date +%Y%m%d%H%M)
@@ -238,7 +240,7 @@ ensure-esdk-image: ## Run esdk-image chain only when image is absent
 ## Build the Yocto image for the selected BOARD (default target)
 build: pin-check ensure-image kas-container-script ## Build Yocto SD card image for BOARD
 	@mkdir -p $(BUILD_DIR) $(DL_DIR) $(SSTATE_DIR)
-	$(KAS_RUN) build $(KAS_CONFIG)
+	$(KAS_RUN) build $(KAS_CONFIG) $(foreach t,$(IMAGE_TARGET),--target $(t))
 	@$(MAKE) --no-print-directory deploy-images DEPLOY_TS=$(DEPLOY_TS)
 
 ## Verify every KAS layer is pinned to an immutable commit (fails before bitbake)
@@ -248,7 +250,7 @@ pin-check: ## Ensure all kas/repos/*.yaml resolve to immutable commits
 ## Clean sstate for the image recipe then rebuild (use after adding packages)
 rebuild-image: ensure-image kas-container-script ## cleansstate image recipe, then rebuild
 	$(KAS_RUN) shell $(KAS_CONFIG) -c "bitbake -c cleansstate $(IMAGE_TARGET)"
-	$(KAS_RUN) build $(KAS_CONFIG)
+	$(KAS_RUN) build $(KAS_CONFIG) $(foreach t,$(IMAGE_TARGET),--target $(t))
 	@$(MAKE) --no-print-directory deploy-images DEPLOY_TS=$(DEPLOY_TS)
 
 ## Interactive shell inside the KAS build container
@@ -276,7 +278,7 @@ esdk: pin-check ensure-image kas-container-script ## Build extensible SDK     â†
 ## Usage: make swu   or   make swu SWU_VERSION=1.2.3
 swu: build ## Build .swu OTA package  [SWU_VERSION=YYYYMMDDHHMM]
 	$(eval ROOTFS := $(shell find $(TI_DEPLOY_DIR)/images/$(MACHINE) \
-	    -name "joshua-image-$(MACHINE)*.rootfs.ext4" \
+	    -name "$(SWU_IMAGE)-$(MACHINE)*.rootfs.ext4" \
 	    -o -name "core-image-full-cmdline-$(MACHINE)*.rootfs.ext4" 2>/dev/null \
 	    | sort -V | tail -1))
 	@test -n "$(ROOTFS)" || \

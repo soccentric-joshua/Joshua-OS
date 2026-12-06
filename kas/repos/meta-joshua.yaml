@@ -5,7 +5,7 @@ repos:
   meta-joshua:
     url: https://github.com/soccentric-joshua/meta-joshua.git
     # Pinned to a reviewed immutable commit for reproducible builds.
-    commit: 01be5e8c311b3ddb228b12b58cac18d521e2fc9d
+    commit: f0305d205e78a785844c8512c2c256409c34992a
     path: meta/meta-joshua
     layers:
       .:

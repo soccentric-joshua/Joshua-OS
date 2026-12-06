@@ -7,10 +7,11 @@ header:
     - repos/meta-ti.yaml
     - repos/meta-swupdate.yaml
     - repos/meta-joshua.yaml
-    - repos/joshua-instrumentation.yaml
 
 distro: poky
-target: joshua-image
+target:
+  - joshua-image-production
+  - joshua-image-ivv
 
 local_conf_header:
   base: |
